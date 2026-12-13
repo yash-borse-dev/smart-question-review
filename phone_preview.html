@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Question Review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#172033;font:16px system-ui,Arial}
+main{max-width:720px;margin:auto;padding:18px}.card{background:white;border:1px solid #e3e7ef;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #1720330a}
+h1{font-size:26px;margin:8px 0}h2{font-size:19px}.muted{color:#687386;font-size:14px}
+.q{font-weight:650;margin-bottom:12px}.opt{display:block;padding:11px;border:1px solid #d9deea;border-radius:10px;margin:8px 0}
+button{border:0;background:#2457d6;color:white;padding:13px 18px;border-radius:10px;font-weight:650;width:100%;font-size:16px;margin-top:10px}
+.good{background:#e9f8ef;border-left:4px solid #239653;padding:12px;border-radius:8px}
+.bad{background:#fff0ef;border-left:4px solid #d84a43;padding:12px;border-radius:8px}
+.stat{display:inline-block;background:#f0f3fa;border-radius:10px;padding:12px 16px;margin:5px}
+.hidden{display:none}
+</style></head>
+<body><main>
+<h1>📘 Smart Question Review</h1><div class="muted">Mobile-friendly demo • Review mistakes and find topics to practise</div>
+<section id="quiz">
+<div id="questions"></div><button onclick="submitQuiz()">Submit answers</button>
+</section>
+<section id="result" class="hidden"></section>
+</main>
+<script>
+const qs=[
+{q:"Which language is widely used in AI and machine learning?",o:["HTML","Python","CSS","XML"],a:"Python",t:"Programming",e:"Python has widely used libraries for data analysis, machine learning, and AI."},
+{q:"What does CPU stand for?",o:["Central Processing Unit","Computer Personal Unit","Central Program Utility","Control Processing User"],a:"Central Processing Unit",t:"Computer Basics",e:"The CPU executes instructions and performs core processing tasks."},
+{q:"Which data structure follows FIFO?",o:["Stack","Queue","Tree","Graph"],a:"Queue",t:"DSA",e:"FIFO means First In, First Out. A queue removes items in the order they were added."},
+{q:"Which loop checks its condition before each iteration?",o:["while loop","do-while loop","None","Both always execute once"],a:"while loop",t:"Programming",e:"A while loop checks its condition before executing the loop body."},
+{q:"Which data structure uses LIFO?",o:["Queue","Array","Stack","Linked list"],a:"Stack",t:"DSA",e:"LIFO means Last In, First Out. The most recently added stack item is removed first."}
+];
+const root=document.getElementById('questions');
+qs.forEach((q,i)=>{let d=document.createElement('div');d.className='card';d.innerHTML=`<div class="q">Q${i+1}. ${q.q}</div>`+q.o.map(x=>`<label class="opt"><input type="radio" name="q${i}" value="${x}"> ${x}</label>`).join('');root.appendChild(d)});
+function submitQuiz(){
+let answers=qs.map((q,i)=>document.querySelector(`input[name="q${i}"]:checked`)?.value||"Not answered");
+let score=qs.filter((q,i)=>answers[i]===q.a).length, pct=Math.round(score/qs.length*100), stats={};
+let html=`<div class="card"><h2>Your result</h2><span class="stat">Score: ${score}/${qs.length}</span><span class="stat">Accuracy: ${pct}%</span></div><h2>Answer review</h2>`;
+qs.forEach((q,i)=>{let ok=answers[i]===q.a;stats[q.t]??={wrong:0,total:0};stats[q.t].total++;if(!ok)stats[q.t].wrong++;
+html+=`<div class="card"><b>Q${i+1}. ${q.q}</b><p class="${ok?'good':'bad'}">${ok?'Correct answer':'Review needed'}</p><p>Your answer: ${answers[i]}</p><p>Correct answer: <b>${q.a}</b></p><p>Topic: ${q.t}</p><p>${q.e}</p></div>`});
+html+='<div class="card"><h2>Topics to practise</h2>';
+let weak=Object.entries(stats).filter(([t,s])=>s.wrong>0);
+html+=weak.length?weak.map(([t,s])=>`<p>${t}: ${s.wrong} answer(s) to review out of ${s.total}.</p>`).join(''):'<p>Great work! No incorrect answers.</p>';
+html+='</div><button onclick="location.reload()">Try quiz again</button>';
+document.getElementById('quiz').classList.add('hidden');let r=document.getElementById('result');r.innerHTML=html;r.classList.remove('hidden');window.scrollTo(0,0);
+}
+</script></body></html>
